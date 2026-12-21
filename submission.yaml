@@ -1,0 +1,10 @@
+name: ple-harness
+model_api: google-cloud/gemini-4-neon
+install: >-
+  uv venv --python 3.12 /opt/harness/venv
+  && uv pip install --python /opt/harness/venv/bin/python -r {src}/requirements.txt
+serve: /opt/harness/venv/bin/python {src}/serve.py
+env:
+  MAX_TURNS: "150"
+  REVIEW_ROUNDS: "1"
+  COMPACT_AT_TOKENS: "50000"

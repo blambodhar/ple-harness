@@ -142,7 +142,7 @@ async def solve(session: taskbridge.Session) -> str:
   started = time.monotonic()
   main = agent_core.Agent(session, label="main", max_turns=MAX_TURNS)
   mcp_section = await main.connect_mcp()
-  targets = deliverables.extract(session.instruction)
+  targets = deliverables.extract(session.instruction, session.workdir)
   scan = await recon(session)
   # fingerprints of targets that already exist (stubs, templates): a target
   # still identical to its starting version at a check is not a deliverable

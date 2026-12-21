@@ -42,6 +42,13 @@ OUTPUT_WORDS = re.compile(
 OUTPUT_SEGMENT = re.compile(
     r"/(output|outputs|submission|deliverables?|results?|reports?)(/|$)", re.I
 )
+# A relative file path under an output-type folder ("output/solution.py"); it is
+# resolved against the task's working directory.
+REL_OUTPUT_RE = re.compile(
+    r"(?<![\w.:/\-])((?:output|outputs|submission|deliverables?|results?|reports?)"
+    r"/(?:[\w.@+\-]+/)*[\w.@+\-]+\.[A-Za-z0-9]{1,6})(?![\w/])",
+    re.I,
+)
 
 
 @dataclass
@@ -70,8 +77,13 @@ class Targets:
     )
 
 
-def extract(instruction: str) -> Targets:
-  """Finds the output paths a task asks for, in order of first mention."""
+def extract(instruction: str, workdir: str | None = None) -> Targets:
+  """Finds the output paths a task asks for, in order of first mention.
+
+  Absolute paths count when they sit in an output-type folder or next to an
+  output verb. With `workdir`, relative files under an output-type folder
+  ("output/solution.py") count too, resolved against it.
+  """
   seen: dict[str, Target] = {}
   for m in PATH_RE.finditer(instruction or ""):
     raw = m.group(1).rstrip(".,;:)'\"`")
@@ -95,6 +107,18 @@ def extract(instruction: str) -> Targets:
     if raw not in seen:
       seen[raw] = Target(raw.rstrip("/") if kind == "file" else raw, kind,
                          " ".join(near.split()))
+  if workdir and workdir.startswith("/"):
+    base = workdir.rstrip("/")
+    for m in REL_OUTPUT_RE.finditer(instruction or ""):
+      rel = m.group(1)
+      # the same file already named by an absolute path: keep that one
+      if any(t.path.endswith("/" + rel) for t in seen.values()):
+        continue
+      path = f"{base}/{rel}"
+      if path.startswith(FORBIDDEN) or path in seen:
+        continue
+      lo, hi = max(0, m.start() - 160), min(len(instruction), m.end() + 80)
+      seen[path] = Target(path, "file", " ".join(instruction[lo:hi].split()))
   return Targets(list(seen.values()))
 
 

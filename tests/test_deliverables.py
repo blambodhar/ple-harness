@@ -70,3 +70,37 @@ def test_alternative_locations_count_once(tmp_path):
   )
   report = json.dumps([{"path": real, "size": 10}, {"path": alt, "problem": "missing"}])
   assert deliverables.problems(report, targets) == []
+
+
+def test_relative_output_paths_resolve_against_workdir():
+  text = (
+      "Expected output\n"
+      "One self-contained Python script at output/solution.py that builds the"
+      " model and writes one IFC4 file to sys.argv[1] (default output/model.ifc)."
+      " Write a small JSON file next to the IFC (output/reconciliation.json)."
+      " The drawings are in drawings/A-101.pdf and project/output_notes.txt."
+  )
+  t = deliverables.extract(text, "/app/files/hall_b")
+  assert [x.path for x in t.items] == [
+      "/app/files/hall_b/output/solution.py",
+      "/app/files/hall_b/output/model.ifc",
+      "/app/files/hall_b/output/reconciliation.json",
+  ]
+  # without a workdir, relative paths are ignored (old behaviour)
+  assert deliverables.extract(text).items == []
+
+
+def test_relative_and_absolute_mentions_do_not_duplicate():
+  text = "Save /work/output/report.pdf (that is, output/report.pdf)."
+  t = deliverables.extract(text, "/work")
+  assert [x.path for x in t.items] == ["/work/output/report.pdf"]
+
+
+def test_relative_mention_of_absolute_target_adds_nothing():
+  # workdir is a parent of the project folder: the relative mention must not
+  # create a second, wrong target at /filesystem/output/submission.zip
+  text = ("Write the package to /filesystem/proj__blind/output/submission.zip."
+          " The output/submission.zip must contain the register.")
+  t = deliverables.extract(text, "/filesystem")
+  assert [x.path for x in t.items] == [
+      "/filesystem/proj__blind/output/submission.zip"]

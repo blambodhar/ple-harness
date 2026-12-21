@@ -134,7 +134,12 @@ def recon_command() -> str:
 # Deliverable checks: run in the task container with python3, fall back to ls.
 
 CHECK_PY = r"""
-import json, os, sys, zipfile, py_compile
+import hashlib, json, os, sys, zipfile, py_compile
+def file_sha(p):
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""): h.update(b)
+    return h.hexdigest()
 out = []
 for p in json.loads(sys.argv[1]):
     r = {"path": p}
@@ -142,11 +147,17 @@ for p in json.loads(sys.argv[1]):
         if not os.path.exists(p):
             r["problem"] = "missing"; out.append(r); continue
         if os.path.isdir(p):
-            n = sum(len(f) for _, _, f in os.walk(p))
-            r["files"] = n
-            if n == 0: r["problem"] = "folder is empty"
+            listing = []
+            for d, _, fs in os.walk(p):
+                for f in fs:
+                    q = os.path.join(d, f); st = os.stat(q)
+                    listing.append((os.path.relpath(q, p), st.st_size, st.st_mtime_ns))
+            r["files"] = len(listing)
+            r["fp"] = hashlib.sha256(json.dumps(sorted(listing)).encode()).hexdigest()
+            if not listing: r["problem"] = "folder is empty"
             out.append(r); continue
         size = os.path.getsize(p); r["size"] = size
+        r["fp"] = file_sha(p) if size <= (256 << 20) else f"{size}:{os.stat(p).st_mtime_ns}"
         if size == 0:
             r["problem"] = "file is empty"; out.append(r); continue
         ext = os.path.splitext(p)[1].lower()
@@ -189,17 +200,53 @@ def check_command(paths: list[str]) -> str:
   )
 
 
-def problems(report_text: str, targets: Targets) -> list[str]:
-  """Turns a check report into human-readable problems (empty if all good)."""
+UNCHANGED = (
+    "unchanged since the task started (still the provided starting file or"
+    " template): replace it with your own complete work"
+)
+
+
+def report_of(report_text: str) -> list[dict] | None:
+  """Parses the check script's JSON report, or None (e.g. no python3)."""
   try:
-    report = json.loads(report_text.strip().splitlines()[-1])
+    return json.loads(report_text.strip().splitlines()[-1])
   except (ValueError, IndexError):
+    return None
+
+
+def fingerprints(report_text: str) -> dict[str, str]:
+  """Fingerprints of the targets that already exist (taken at task start)."""
+  return {
+      r["path"]: r["fp"]
+      for r in report_of(report_text) or []
+      if "fp" in r and "problem" not in r
+  }
+
+
+def problems(
+    report_text: str,
+    targets: Targets,
+    baseline: dict[str, str] | None = None,
+) -> list[str]:
+  """Turns a check report into human-readable problems (empty if all good).
+
+  `baseline` holds the fingerprints of targets that existed when the task
+  started; a target still identical to its starting version is a problem
+  (a stub or template the task expects to be replaced).
+  """
+  report = report_of(report_text)
+  if report is None:
     # python3 unavailable: judge from `ls` output
     missing = [
         t.path for t in targets.items if "No such file" in report_text
         and t.path in report_text.split("No such file")[0][-400:]
     ]
     return [f"{p}: missing" for p in missing]
+  for r in report:
+    if "problem" not in r and r.get("fp") and r["fp"] == (baseline or {}).get(
+        r["path"]
+    ):
+      r["problem"] = UNCHANGED
   out = []
   alternatives = _alternative_groups(targets)
   ok = {r["path"] for r in report if "problem" not in r}

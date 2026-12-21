@@ -30,8 +30,10 @@ tokens. The one extra model call, an independent review, runs once on a bounded 
 On the dev set, the costliest failure was a run that ended without writing `submission.zip`, which scores 0. Every
 way a run can end now goes through the zero-token deliverable check:
 
-- **Early check.** After `EARLY_TURNS` turns (or `EARLY_SEC`), the agent is told what is still missing, so a first
-  draft exists before the run can be cut short.
+- **Stub detection.** Targets that already exist when the task starts (a provided `solution.py` stub, a template)
+  are fingerprinted; a target still identical to its starting version counts as missing at every check.
+- **Early check.** After `EARLY_TURNS` turns (or `EARLY_SEC`), the agent is told what is still missing, and again
+  every `EARLY_EVERY` turns until it is fixed, so a first draft exists before the run can be cut short.
 - **Budget warning.** `WARN_TURNS` turns (or `WARN_SEC`) before the cap, the agent is told to package, with the
   check's findings.
 - **Turn-cap grace.** If deliverables are still broken at the turn cap, the agent gets `GRACE_TURNS` extra turns,
@@ -62,14 +64,15 @@ and turn cap. Only the engineer writes the final message.
 
 | Variable | Code default | Submitted | Meaning |
 |---|---|---|---|
-| `MAX_TURNS` | 200 | **150** | Engineer model calls before a forced wrap-up |
-| `GRACE_TURNS` | 10 | 10 | Extra turns, once, at the cap if deliverables are still broken |
+| `MAX_TURNS` | 200 | 200 | Engineer model calls before a forced wrap-up |
+| `GRACE_TURNS` | 20 | 20 | Extra turns, once, at the cap if deliverables are still broken |
 | `GATE_ROUNDS` | 3 | 3 | Times the deliverable gate may send work back |
 | `REVIEW_ROUNDS` | 1 | 1 | Independent review rounds (0 disables) |
 | `REVIEW_TURNS` | 40 | 40 | Reviewer model calls |
 | `REVIEW_SHARE` / `REVIEW_MAX_SEC` | 0.2 / 2400 | same | Share of remaining time (and cap, seconds) a review may use |
 | `REVIEW_MIN_SEC` | 900 | 900 | Skip the review if less time than this remains |
 | `EARLY_TURNS` / `EARLY_SEC` | 25 / 1800 | same | When the early deliverable check runs |
+| `EARLY_EVERY` | 20 | 20 | Repeat the early check this often while it still finds problems |
 | `WARN_TURNS` / `WARN_SEC` | 15 / 1200 | same | How long before the cap the budget warning comes |
 | `COMPACT_AT_TOKENS` | 150000 | **50000** | Conversation size that triggers compaction (oldest tool output first) |
 | `MAX_RETRIES` / `RETRY_CAP_SEC` | 60 / 300 | same | Transient-error retries and the longest single wait |

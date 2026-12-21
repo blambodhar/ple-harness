@@ -113,9 +113,10 @@ deliverable of this task, say why in your final summary. Then answer again with 
 
 EARLY = """Progress check: you are well into the task, and the automatic deliverable check finds:
 {problems}
-If the run were cut short now, these would score nothing. Write a complete first version of every deliverable at \
-its exact path and format now (build any archive too), using your current best results, then continue refining \
-and rebuild them after each improvement."""
+If the run were cut short now, these would score nothing. Before any further analysis, write a complete first \
+version of every deliverable at its exact path and format (replace any provided stub, build any archive too), using \
+your current best results; then continue refining and rebuild them after each improvement. This check repeats until \
+the deliverables are in place. If a listed path is not a deliverable of this task, say so once and continue."""
 
 WARN = """Budget warning: about {budget} left. From now on, finish rather than explore: make sure every \
 deliverable is complete, at its exact path and format, and consistent with your final design, then answer with your \
@@ -129,9 +130,10 @@ Fix these first."""
 
 RESCUE = """Your turn budget is used up, but the automatic deliverable check finds:
 {problems}
-These would score nothing. You have {turns} extra turns for this only: write or repair each listed deliverable at its \
-exact path and format from the results you already have (build any archive), then answer with your final summary. \
-Do no new analysis."""
+These would score nothing. You have {turns} extra turns for this only. Your next tool call must write a listed \
+deliverable: write or repair each one at its exact path and format from the results you already have (replace any \
+provided stub, build any archive), re-check it, then answer with your final summary. Do no new analysis, inspection \
+or measurement: an imperfect deliverable scores far more than none."""
 
 REVIEW_SYSTEM ="""You are an independent senior engineer checking a colleague's work before it is issued. The \
 container's tools are available to you (bash starts in {workdir}); use them to open and inspect the deliverables, and \

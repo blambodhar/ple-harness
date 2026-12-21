@@ -68,18 +68,30 @@ async def recon(session: taskbridge.Session) -> str:
     return f"(scan failed: {exc})"
 
 
-async def gate_problems(
+async def check_report(
     session: taskbridge.Session, targets: deliverables.Targets
-) -> list[str]:
+) -> str | None:
+  """Runs the zero-token deliverable check; returns its raw report."""
   if not targets.items:
-    return []
+    return None
   paths = [t.path for t in targets.items]
   try:
     result = await session.exec(deliverables.check_command(paths), 120)
   except taskbridge.TaskError as exc:
     log(f"gate check failed: {exc}")
+    return None
+  return result.get("output") or ""
+
+
+async def gate_problems(
+    session: taskbridge.Session,
+    targets: deliverables.Targets,
+    baseline: dict[str, str] | None = None,
+) -> list[str]:
+  report = await check_report(session, targets)
+  if report is None:
     return []
-  return deliverables.problems(result.get("output") or "", targets)
+  return deliverables.problems(report, targets, baseline)
 
 
 async def review(
@@ -132,6 +144,13 @@ async def solve(session: taskbridge.Session) -> str:
   mcp_section = await main.connect_mcp()
   targets = deliverables.extract(session.instruction)
   scan = await recon(session)
+  # fingerprints of targets that already exist (stubs, templates): a target
+  # still identical to its starting version at a check is not a deliverable
+  baseline = deliverables.fingerprints(
+      await check_report(session, targets) or ""
+  )
+  if baseline:
+    await session.log("pre-existing targets: " + ", ".join(baseline))
   left = main.time_left()
   log(
       f"task: workdir {session.workdir}, model {agent_core.MODEL},"
@@ -153,7 +172,7 @@ async def solve(session: taskbridge.Session) -> str:
 
   async def gate(answer: str) -> str | None:
     if rounds["gate"] < GATE_ROUNDS:
-      found = await gate_problems(session, targets)
+      found = await gate_problems(session, targets, baseline)
       if found:
         rounds["gate"] += 1
         await session.log(f"gate: {found}")
@@ -173,7 +192,7 @@ async def solve(session: taskbridge.Session) -> str:
 
   async def warn(budget: str) -> str:
     # zero-token deliverable check while the agent can still act on it
-    found = await gate_problems(session, targets)
+    found = await gate_problems(session, targets, baseline)
     await session.log(f"budget warning ({budget} left): {found or 'outputs ok'}")
     problems = (
         prompts.WARN_PROBLEMS.format(
@@ -186,14 +205,14 @@ async def solve(session: taskbridge.Session) -> str:
 
   async def early() -> str | None:
     # zero-token check that a first version of every deliverable exists
-    found = await gate_problems(session, targets)
+    found = await gate_problems(session, targets, baseline)
     if not found:
       return None
     return prompts.EARLY.format(problems="\n".join(f"- {p}" for p in found))
 
   async def rescue() -> str | None:
     # zero-token check at the turn cap: grace turns only to package outputs
-    found = await gate_problems(session, targets)
+    found = await gate_problems(session, targets, baseline)
     if not found:
       return None
     return prompts.RESCUE.format(

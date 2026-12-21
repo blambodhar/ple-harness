@@ -51,6 +51,30 @@ def test_early_check_fires_once_and_reminds(monkeypatch):
   assert any("early check" in line for line in session.logs)
 
 
+def test_early_check_repeats_until_deliverables_exist(monkeypatch):
+  monkeypatch.setattr(agent_core, "EARLY_TURNS", 2)
+  monkeypatch.setattr(agent_core, "EARLY_EVERY", 3)
+  agent = agent_core.Agent(FakeSession())
+  agent.setup("sys", "user")
+  n = {"i": 0}
+
+  async def stream(*a, **k):
+    n["i"] += 1
+    return tool_reply(n["i"]) if n["i"] < 15 else text_reply("done")
+
+  calls = []
+
+  async def early():
+    calls.append(agent.turns)
+    # the deliverable appears after turn 6
+    return "Progress check: stub unchanged" if agent.turns < 6 else None
+
+  agent.stream = stream
+  agent.run_tool = _ok_tool
+  assert run(agent.loop(early=early)) == "done"
+  assert calls == [2, 5, 8]  # repeats every 3 turns, stops once satisfied
+
+
 def test_early_check_silent_when_deliverables_exist(monkeypatch):
   monkeypatch.setattr(agent_core, "EARLY_TURNS", 2)
   agent = agent_core.Agent(FakeSession())

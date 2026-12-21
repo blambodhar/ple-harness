@@ -93,9 +93,12 @@ WARN_SEC = float(os.environ.get("WARN_SEC", "1200"))
 # lose everything if the run is cut short.
 EARLY_TURNS = int(os.environ.get("EARLY_TURNS", "25"))
 EARLY_SEC = float(os.environ.get("EARLY_SEC", "1800"))
+# ple-harness: while the early check keeps finding problems, repeat it every
+# this many turns (0: check once). One reminder was ignored in long analyses.
+EARLY_EVERY = int(os.environ.get("EARLY_EVERY", "20"))
 # ple-harness: extra turns granted once at the turn cap when the deliverable
 # check still fails; the forced summary at the cap cannot write files.
-GRACE_TURNS = int(os.environ.get("GRACE_TURNS", "10"))
+GRACE_TURNS = int(os.environ.get("GRACE_TURNS", "20"))
 
 
 def retry_after(exc: Exception) -> float | None:
@@ -919,8 +922,9 @@ class Agent:
     stops at `max_turns` model calls. Once, when few turns or little time is
     left, `warn(budget)` builds a wrap-up warning (e.g. with the deliverable
     check's findings), because the forced finish at the limit cannot fix
-    anything. Once, EARLY_TURNS turns or EARLY_SEC seconds in, `early()` may
-    return a reminder (e.g. that no deliverable exists yet). Once, at the turn
+    anything. EARLY_TURNS turns or EARLY_SEC seconds in, `early()` may
+    return a reminder (e.g. that no deliverable exists yet); while it does, it
+    runs again every EARLY_EVERY turns. Once, at the turn
     cap, `rescue()` may return a message (e.g. deliverables still missing); the
     agent then gets GRACE_TURNS more turns to fix them.
 
@@ -936,21 +940,24 @@ class Agent:
     # head: the text of an answer cut off at the output limit
     nudges, head, warned, checked = 0, "", False, early is None
     rescued = rescue is None
+    next_check = None  # turn of the next repeated early check
     started = time.monotonic()
     while True:
-      if (
+      due = (
           not checked
-          and not head
           and (
               self.turns >= EARLY_TURNS
               or time.monotonic() - started >= EARLY_SEC
           )
-      ):
-        checked = True
+      ) or (next_check is not None and self.turns >= next_check)
+      if due and not head:
+        checked, next_check = True, None
         reminder = await early()
         if reminder:
           await self.session.log(f"{self.label}: early check: {reminder[:200]}")
           self.say(reminder)
+          if EARLY_EVERY > 0:
+            next_check = self.turns + EARLY_EVERY
       left = self.time_left()
       if left is not None and left < self.finish_margin:
         return await self.finish("Time is almost up.")

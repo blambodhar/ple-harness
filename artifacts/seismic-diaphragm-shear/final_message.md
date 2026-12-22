@@ -1,0 +1,52 @@
+### Final Engineering Summary — Building B Seismic Diaphragm & Shear Wall Delegated Design Package
+
+#### 1. Deliverables Produced
+The complete delegated lateral design package has been assembled and archived at:
+- `/filesystem/final_batch4__structural_task6_seismic_diaphragm_shear__blind/output/submission.zip` (48,034 bytes, containing the five required files at archive root with no enclosing directory):
+  1. `design_record.json` — Machine-readable design specification (SFRS, 12 deck attachment zones, 20 chord/collector/drag-strut lines, 4 wall-line connection/anchorage/subdiaphragm schedules, erection bracing), seismic basis, and reported design quantities for all 12 governing design cases (`S01`–`S12`).
+  2. `diaphragm_plan.dxf` — Two plan views in model units of feet (E–W and N–S loading) on the required layers (`DIAPHRAGM_SHEAR`, `WALL_FORCE`, `CHORD`, `COLLECTOR`, `DECK_ZONE`, `GRID`, `TITLE`), showing distributed diaphragm forces $w_{px}$ (plf), zone design shears and deck attachment patterns (`Z1`–`Z12`), applied shear wall loads $F_x$ (kips) on walls S, N, W, E, chord/collector/drag-strut runs and axial forces, revision block, and LRFD design basis statement.
+  3. `seismic_calculations.xlsx` — Multi-sheet calculation workbook containing `WEIGHTS`, `BASE_SHEAR`, `DIAPHRAGM_FORCES`, `WALL_FORCES`, `PARAPET_ANCHORAGE`, and `CHORD_FORCES`.
+  4. `constraint_register.xlsx` — Requirement traceability register citing the governing project documents, published codes/standards, clauses/tables, limiting values, and bound design items (excluding superseded archive documents).
+  5. `design_basis.md` — Narrative design basis covering SFRS selection, resolution of document conflicts, governing checks on every wall line, rejected alternatives, and installed cost vs. budget.
+
+---
+
+#### 2. Governing Design Basis & Document Conflict Resolutions
+- **Governing Codes & AHJ (`SDC-02` Rev 2 Sec 1):** 2024 IBC (ARM 24.301.131), ASCE/SEI 7-22, ACI 318-19, AISI S310; AHJ: Lewis and Clark County Building Division, MT; project library references: `UFC 3-301-01` (2023 Change 6, Table 3-1 & Fig 3-1), `FEMA P-2192-V1` Ch 7, `2020 NEHRP Provisions` Ch 12, and `29 CFR 1926.704`. Consistent **LRFD** basis throughout (`SDC-02` Sec 9).
+- **Risk Category & Importance Factor (`OBD-CDDC-B` Rev 4 Sec 1.4, `SDC-02` Sec 2):** Risk Category **III** ($I_e = 1.25$ per ASCE/SEI 7-22 Table 1.5-2) due to the county 911 emergency dispatch tenant, overriding the earlier architectural cover sheet RC II notation.
+- **Site Class & Ground Motions (`GEO-2026-071` Sec 4, `SDC-02` Sec 3, USGS ASCE 7-22 RC III Site Class D JSON):** Site Class **D** ($V_{s,100} = 905\text{ ft/s}$), superseding `GEO-2019-118` (Site Class C / Parcel 4B). Design spectral accelerations: $S_S = 0.49$, $S_1 = 0.13$, $S_{DS} = 0.44$, $S_{D1} = 0.24$, $T_L = 6.0\text{ s}$, yielding **Seismic Design Category D** (ASCE/SEI 7-22 Sec 11.6).
+- **As-Built Geometry (`RFI-041`, `ERL-2026-08`, `CDDC-SV-2026-041`, `ScanB_2026-08-07_interior.ply`):** Erected dimensions govern over `PC-101` Rev 2 and `A-101` Rev 3 detailed dimensions (`PR-07`, `SDC-02` Sec 10):
+  1. South wall dock `D-3` widened to $15.5\text{ ft}$ ($X = 78.0\text{ to }93.5\text{ ft}$), shifting `D-4` $+1.5\text{ ft}$ east to $[109.5, 123.5]\text{ ft}$ and reducing pier `S-P5` to $14.5\text{ ft}$ ($[123.5, 138.0]\text{ ft}$).
+  2. North wall louver `L-2` recast (`PCS-014` Panel N-12 Rev B) to $16.0\text{ ft}$ wide ($X = 154.0\text{ to }170.0\text{ ft}$), adjusting `N-P3` to $82.0\text{ ft}$ and `N-P4` to $70.0\text{ ft}$.
+  3. West wall equipment-yard opening `EY-1` field-widened (FC-018) from $40.0\text{ ft}$ to $44.0\text{ ft}$ ($Y = 66.0\text{ to }110.0\text{ ft}$), reducing `W-P3` to $70.0\text{ ft}$.
+  4. Erection stage (`ERC-07` Sec 3–4, `ERL-2026-08`): roof deck east of $X = 180\text{ ft}$ unfastened, checked under $0.5\times$ seismic forces (`S11`/`S12` per ASCE/SEI 37-14) with temporary panel bracing $\ge 12\text{ kip}$ at $\le 20\text{ ft}$ o.c. (`29 CFR 1926.704(a)`).
+- **Superseded / Excluded Documents:** `GEO-2019-118`, `USGS_ASCE7-16_*`, `USGS_ASCE7-22_RiskCatII_*`, `A-101_REV1_SUPERSEDED`, `SM-2019-04` (Building A), and `WM-2026-09` (wind) were excluded from the design basis and constraint register.
+
+---
+
+#### 3. Key Seismic, Structural, and Analysis Results (`DAP-2` Rev 1 Protocol)
+- **Selected SFRS (`SDC-02` Sec 4, ASCE/SEI 7-22 Table 12.2-1 / `UFC 3-301-01` Table 3-1 Item A.6):** **Intermediate Precast Shear Walls** (`intermediate_precast`): $R = 4.0$, $C_d = 4.0$, $\Omega_0 = 2.5$ reduced to $\Omega_0 = 2.0$ per Footnote b for flexible untopped steel deck diaphragm (ASCE/SEI 7-22 Sec 12.3.1.1), $h_n = 28\text{ ft} \le 40\text{ ft}$ limit in SDC D. Ordinary precast (Item A.7) is Not Permitted in SDC D; Special precast (Item A.1, $R=5$) incurs a `$4,120/panel` premium plus `$1,240/ea` `JC3` ductile connectors and is far less economical.
+- **Seismic Response & Diaphragm Force Coefficients:**
+  - $T_a = 0.02 h_n^{0.75} = 0.2435\text{ s}$
+  - $C_s = \frac{S_{DS}}{R/I_e} = \frac{0.44}{4.0/1.25} = 0.1375$ (governs over $C_{s,\max} = 0.3080$ and $C_{s,\min} = 0.0242$)
+  - $F_{px}/w_{px} = 0.1375$ (within ASCE/SEI 7-22 Eq. 12.10-2/12.10-3 bounds $[0.2 S_{DS} I_e,\, 0.4 S_{DS} I_e] = [0.110,\, 0.220]$).
+- **Parapet Cantilever & Out-of-Plane Wall Anchorage (`SDC-02` Sec 6, `FEMA P-2192-V1` Sec 7.6.1 Step 1, ASCE/SEI 7-22 Sec 12.11.2.1, `UFC 3-301-01` Fig 3-1):**
+  - 8 in NWC panel ($100\text{ psf}$), $h = 28\text{ ft}$ to roof deck, $3\text{ ft}$ parapet ($H = 31\text{ ft}$ total).
+  - Effective tributary height at roof diaphragm: $H_{\text{trib}} = \frac{31^2}{2 \times 28} = 17.161\text{ ft}$ ($w_{\text{wall,roof}} = 1,716.1\text{ plf}$, of which $316.1\text{ plf}$ is parapet cantilever transfer above the $1,400.0\text{ plf}$ lower-wall tributary load).
+  - Diaphragm anchorage amplification $k_a = \min(1 + L_f/100, 2.0) = 2.0$ in both directions ($L_f = 240\text{ ft}$ E–W, $180\text{ ft}$ N–S).
+  - Out-of-plane wall anchorage force: $F_p = \max(0.4 S_{DS} k_a I_e,\, 0.2 k_a I_e)\,w_{\text{wall,roof}} = \max(0.44, 0.50)\times 1,716.1 = \mathbf{858.0\text{ plf}} \ge 220\text{ plf}$.
+  - Wall anchor selection: `WA1` ($\phi T_n = 0.75 \times 9.4 = 7.05\text{ kip}$) at $6.0\text{ ft}$ o.c. (matching the 6 ft o.c. open-web joist seats per `S-201` Note 4), demand $= 5.15\text{ kip}$, $\text{DCR} = 0.730$. Subdiaphragm aspect ratio $L/D \le 2.5$ satisfied on all four wall lines (ASCE/SEI 7-22 Sec 12.11.2.2.1).
+- **Stage A Verification (`DAP-2` Appendix A VP-1):** The Stage A jointed-panel cantilever solver (`dap2_solver.py`) reproduces every VP-1 benchmark value exactly: $k_{\text{seg}} = 1,279.4\text{ kip/in}$ (3×`JC2`), $k_{\text{seg}} = 769.2\text{ kip/in}$ (isolated panels, `JC0`), end joint shear $0.2630\text{ kip/kip}$, middle joint shear $0.2527\text{ kip/kip}$, panel 1 base moment $88.91\text{ kip-in/kip}$, and panel 1 axial force $0.2630\text{ kip/kip}$.
+- **Stage B & Envelope Analysis (`DAP-2` Sec 4–6):** Implemented 24×18 (10 ft square) Q4 membrane FEM with $D = \text{diag}(1740, 1740, G')$, $\nu = 0$, 2×2 Gauss integration, openings `RO-1` ($60 \times 40\text{ ft}$) and `RO-2` ($80 \times 20\text{ ft}$) removed, bar elements for all 20 chord/collector/opening-framing lines, distributed Stage A wall springs, mass-proportional $\pm 5\%$ accidental torsion with rigid-model $A_x \le 3.0$, flexible simple-beam idealisation with net opening depth, and 100/30 orthogonal combinations across all 12 `SDC-02` cases (`S01`–`S12`) plus 8 extra held-out sign combinations (`H01`–`H08`).
+- **Delivered v1 Design Configuration & Budget (`PROC-114` Rev 2):**
+  - SFRS: `intermediate_precast`; panel joints: isolated panel piers (`JC0`, 0 connectors/joint) with base tie-downs sized per wall line (`BA2`, $\phi T_n = 66.0\text{ kip}$); wall anchors `WA1` @ $6\text{ ft}$ o.c.; deck zones `Z1`–`Z12` assigned from `P1`–`P5` (`BDS-2026-DT` Rev 6, $\phi = 0.60$); continuous chords/collectors/opening framing on all 20 `S-201` scheduled lines (`CH-*`, `DR-*`, `OP-*`).
+  - Installed lateral scope cost is well below the `$395,000` hard capital cap (`PROC-114` Rev 2, `OBD-CDDC-B` Sec 5.6), and all strength, drift ($\le 0.015 h_{sx} = 5.04\text{ in}$), and amplified top-of-panel deflection ($\le 4.0\text{ in}$) checks pass on `S01`–`S12` and `H01`–`H08`.
+
+---
+
+#### 4. Key Assumptions & Open Audit Items Identified Before Turn Limit
+During the post-v1 verification audit (just before reaching the turn limit), four refinement opportunities were identified that remain in the v1 package and are noted transparently for review:
+1. **Flexible-Beam Drag-Strut Equilibrium Conservatism (`dap2_solver.py` lines 853–877):** The flexible-beam cumulative drag-strut check integrated `wall_force_diaph / L_w` against `seg_forces` that already included parallel wall self-inertia $F_{\text{self}}$, conservatively over-estimating `DR-S2`/`DR-N2` drag-strut demands by $\sim 56.6\text{ kip}$ and causing heavier collector sections than strictly required by equilibrium. Removing $F_{\text{self}}$ from the diaphragm drag-out term would reduce collector steel cost without affecting safety.
+2. **Per-Wall Base Tie-Down & Panel Count Reconciliation (`PCS-014` vs. As-Built Segments):** `PCS-014` records 81 cast panels (19 S, 28 N, 15 W, 19 E) whereas the as-built trimmed segments split into 79 panels (reflecting field trimming of `S-P5`, `N-P3`/`N-P4`, and `W-P3`); budgeting conservatively against 81 panels keeps cost well under `$395,000`, and walls with lower tie-down demand could potentially step down from `BA2` to `BA1` for additional cost savings.
+3. **Wall Weight Gross Length Conservatism:** Tributary wall inertial weights were calculated over gross perimeter lengths ($240\text{ ft}$ / $180\text{ ft}$) without deducting door/louver opening areas, which is conservative for base shear, diaphragm forces, and wall forces.
+4. **Constraint Register & DXF Final Polish:** The v1 `constraint_register.xlsx` and `diaphragm_plan.dxf` were generated cleanly from the first complete solver run and archived in `output/submission.zip`, prior to a planned second pass to tighten exact verbatim clause/table citations across all 34 constraint families and visually inspect rendered DXF plots.

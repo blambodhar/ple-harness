@@ -99,10 +99,21 @@ uv run python eval/run.py ../ple-harness --env-file local.env        # 29 dev ta
 - **Machine:** one Linux VM with Docker (we used a GCP `n2-standard-16`: 16 vCPU, 64 GB RAM, 450 GB disk). The
   harness itself is light: each serve container peaked at about 51 MiB.
 - **Model access:** the kit's model proxy with a Vertex AI project that can call `gemini-4-neon`; rubric tasks were
-  judged locally by `gemini-4-argon`.
-- **Command:** `eval/run.py ../ple-harness --env-file local.env` with 4 tasks at a time; the 29 dev tasks took about
-  10–11 hours.
+  judged by `claude-opus-5-5` (the official judge) through Anthropic's API (`JUDGE_BASE_URL`, `JUDGE_API_KEY`,
+  `JUDGE_MODEL`).
+- **Command:** `eval/run.py ../ple-harness --env-file local.env --trials 4` (4 tasks at a time); the 29 dev tasks
+  took 12.5 hours, slowed by Vertex rate limiting (636 rejected calls, all retried).
 - **No training:** the harness has no trained components; all behaviour is in the code and prompts here.
+
+### Submitted run (`artifacts/`)
+
+Run `ple-harness-20261221-132724`, 2026-12-21: **dev score 0.445** over 29 tasks, 9.2 M input / 0.35 M output tokens
+per task on average. 28 tasks have gradable artifacts; `heat-rejection-life-cycle-cost` produced none.
+
+**Provenance.** The run used a copy of this repository synced to the eval VM rather than a git checkout, so
+`artifacts/manifest.json` records no harness tree (`"tree": null`). Every file of that copy was checked against
+commit `0d27233` after the run: all 19 tracked files are byte-identical (SHA-256), with no extra or missing files.
+This commit adds only `artifacts/` and this README section on top of `0d27233`.
 
 ## Tests
 
